@@ -87,6 +87,8 @@
 // BEGIN_INCLUDE
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
+#include "arachnid_cocoon.dm"
+#include "arachnid_weaving.dm"
 #include "baseturfs.dm"
 #include "colorblind_hud_palette.dm"
 #include "component_tests.dm"
@@ -111,6 +113,7 @@
 #include "silk_bed.dm"
 #include "sound_playback.dm"
 #include "spawn_humans.dm"
+#include "spawn_triumph_refund.dm"
 #include "species_whitelists.dm"
 #include "subsystem_init.dm"
 #include "surgery_diagnosis.dm"
