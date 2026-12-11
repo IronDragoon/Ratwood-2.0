@@ -14077,14 +14077,7 @@
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/under/cave/orcdungeon)
 "cCc" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/structure/composter,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
 "cCe" = (
@@ -22685,6 +22678,8 @@
 /obj/structure/fluff/railing/border{
 	dir = 4
 	},
+/obj/item/rogueweapon/shovel,
+/obj/item/rogueweapon/hoe,
 /turf/open/floor/rogue/woodturned,
 /area/rogue/indoors/town/physician)
 "ech" = (
@@ -30772,7 +30767,8 @@
 	},
 /obj/effect/decal/cobbleedge{
 	dir = 1;
-	icon_state = "borderfall"
+	icon_state = "borderfall";
+	pixel_y = 1
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/physician)
@@ -38432,7 +38428,6 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "gSq" = (
-/obj/structure/composter,
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
@@ -45332,11 +45327,12 @@
 	dir = 1;
 	pixel_y = 1
 	},
+/obj/structure/flora/roguegrass/herb/manabloom,
 /obj/effect/decal/cobbleedge{
 	dir = 1;
-	icon_state = "borderfall"
+	icon_state = "borderfall";
+	pixel_y = 1
 	},
-/obj/structure/flora/roguegrass/herb/manabloom,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/physician)
 "icm" = (
@@ -79919,10 +79915,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave/dukecourt)
 "oiN" = (
-/obj/item/rogueweapon/shovel,
-/obj/item/clothing/mask/cigarette/pipe/westman,
-/obj/item/rogueweapon/hoe,
-/obj/structure/rack/rogue/shelf/biggest,
+/obj/structure/closet/crate/chest/old_crate/apothseed,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
 "oiQ" = (
@@ -106432,11 +106425,12 @@
 	dir = 1;
 	pixel_y = 1
 	},
+/obj/structure/flora/roguegrass,
 /obj/effect/decal/cobbleedge{
 	dir = 1;
-	icon_state = "borderfall"
+	icon_state = "borderfall";
+	pixel_y = 1
 	},
-/obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/physician)
 "sSh" = (
@@ -112613,7 +112607,8 @@
 	},
 /obj/effect/decal/cobbleedge{
 	dir = 1;
-	icon_state = "borderfall"
+	icon_state = "borderfall";
+	pixel_y = 1
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/physician)

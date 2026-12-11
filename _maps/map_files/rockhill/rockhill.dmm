@@ -3015,9 +3015,7 @@
 /obj/machinery/light/roguestreet/walllamp{
 	dir = 4
 	},
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
+/obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "aDL" = (
@@ -4490,6 +4488,10 @@
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/bath)
+"aSU" = (
+/obj/structure/closet/crate/chest/wicker,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/manor/rockhill)
 "aTd" = (
 /obj/structure/fluff/railing/border{
 	dir = 8
@@ -9820,9 +9822,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/shelter/bog)
 "bVL" = (
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
+/obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "bVO" = (
@@ -21580,9 +21580,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/rockhill)
 "ela" = (
-/obj/structure/fluff/railing/border{
-	dir = 9
-	},
+/obj/structure/fluff/railing/corner,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "ele" = (
@@ -39025,9 +39023,7 @@
 /obj/machinery/light/roguestreet/walllamp{
 	dir = 1
 	},
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
+/obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "hKk" = (
@@ -70378,7 +70374,8 @@
 /area/rogue/indoors)
 "nWL" = (
 /obj/machinery/light/roguestreet/walllamp,
-/turf/open/floor/rogue/dirt,
+/obj/structure/closet/crate/chest/old_crate/apothseed,
+/turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/manor/rockhill)
 "nWQ" = (
 /obj/structure/closet/crate/roguecloset{
@@ -93627,13 +93624,6 @@
 "sId" = (
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/mountains)
-"sIg" = (
-/obj/structure/fluff/railing/border,
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/manor/rockhill)
 "sIj" = (
 /obj/machinery/light/rogue/torchholder/c,
 /turf/open/floor/rogue/cobblerock,
@@ -99010,12 +99000,7 @@
 /obj/machinery/light/roguestreet/walllamp{
 	dir = 8
 	},
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
+/obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "tMm" = (
@@ -104191,9 +104176,7 @@
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/outdoors/beach/harbor)
 "uQH" = (
-/obj/structure/fluff/railing/border{
-	dir = 5
-	},
+/obj/structure/fluff/railing/corner/north_east,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "uQJ" = (
@@ -108059,9 +108042,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/academy)
 "vDG" = (
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
+/obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "vDH" = (
@@ -109031,9 +109012,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/town/church/chapel)
 "vPw" = (
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
+/obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "vPA" = (
@@ -113438,9 +113417,6 @@
 "wIU" = (
 /obj/structure/fluff/railing/border{
 	dir = 6
-	},
-/obj/structure/fluff/railing/border{
-	dir = 1
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/manor/rockhill)
@@ -636574,7 +636550,7 @@ iNJ
 ems
 iuL
 wtF
-cud
+bVL
 bVL
 aDH
 bVL
@@ -637006,7 +636982,7 @@ iNJ
 ocu
 bkJ
 wtF
-cud
+otI
 wIU
 aJM
 cBS
@@ -637439,7 +637415,7 @@ iNJ
 nAd
 wtF
 nWL
-sIg
+nkJ
 cud
 efN
 vPw
@@ -637870,8 +637846,8 @@ xHp
 iNJ
 lWI
 wtF
-bVL
-sIg
+aSU
+nkJ
 cud
 efN
 hKi
@@ -639166,8 +639142,8 @@ wjP
 bhr
 uBP
 wtF
-otI
-dxv
+vDG
+vDG
 tMl
 vDG
 ela
