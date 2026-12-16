@@ -67,5 +67,45 @@
 		"'s plate absorbs almost everything — but a faint, resonant hum follows each stride.",
 		"'s armor gives a deep, flat resonance as they move, the source buried entirely beneath the plate.",
 		"'s heavy plate contains the sound almost completely — only the faintest hollow note escapes between steps."
+	],
+	"chastity_movement_struggle_massive": [
+		"walks bow-legged around the sheer weight of the cage between their legs.",
+		"winces as the heavy cage swings and thumps against their thighs.",
+		"keeps a hand pressed to their groin, as if steadying something far too heavy for it.",
+		"walks with the slow, splayed care of someone carrying far too much in far too little iron.",
+		"shifts awkwardly, the overstuffed cage dragging at them with every step.",
+		"adjusts their stride around an enormous weight that clearly does not fit where it's been put.",
+		"takes short, careful steps, the swollen cage swaying heavily between their thighs.",
+		"stops for a moment to readjust the enormous, overfilled cage, jaw tight."
+	],
+	"chastity_movement_pain_massive": [
+		"doubles over mid-step as the overfilled cage drives its spikes in along its whole length.",
+		"freezes, both hands hovering over the swollen cage, breathing hard through their teeth.",
+		"lets out a strangled sound as the heavy cage swings and every spike bites at once.",
+		"staggers, the bulging cage clearly grinding its teeth into far too much flesh.",
+		"goes white and stiff as the swaying cage drags its spikes along them.",
+		"stops dead, knees pressed together, as the crammed cage bites in.",
+		"hisses and cups the enormous cage still, as though stopping it swinging might stop the spikes.",
+		"limps a step, the overstuffed spiked cage plainly punishing every movement."
+	],
+	"chastity_jingle_massive": [
+		"'s enormous cage swings heavily with each step, flesh bulging between the bars.",
+		"'s overstuffed cage thuds against their thighs, the iron barely holding what it holds.",
+		"'s chastity cage sways like a bell clapper, far too full and far too heavy.",
+		"'s cage clanks with every stride, packed so full the bars look strained.",
+		"'s caged cock bobs heavily as they walk, an absurd amount of flesh crammed into too little iron.",
+		"'s bulging cage gives a dull, heavy clank as it knocks against them.",
+		"'s enormous caged length swings with each step, impossible to miss and impossible to ignore.",
+		"'s cage rattles with a low, weighty sound, the bars pressed deep into the swollen flesh inside."
+	],
+	"chastity_jingle_massive_covered": [
+		"'s clothing strains over a large, rigid shape at the groin that sways with each step.",
+		"'s front bulges heavily with something hard and angular, far too big to be hidden.",
+		"'s garments shift around an unmistakable weight swinging between their legs, a muffled clank following.",
+		"'s groin bulges with a heavy, rigid outline that no amount of fabric or armor can flatten.",
+		"'s step carries a dull thud from beneath their clothes, a large shape knocking against their thighs.",
+		"'s covering does nothing to hide the swollen, caged bulge pressing out at the front.",
+		"'s gear rides oddly over a hard, heavy lump at their crotch that swings as they walk.",
+		"'s clothing tents around something big and stiff at the groin, with a faint metal note under each stride."
 	]
 }

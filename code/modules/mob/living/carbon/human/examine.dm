@@ -344,7 +344,14 @@
 		var/chastity_name = get_examine_item_name_with_hover(user, worn_chastity)
 		var/cage_exposed = get_location_accessible(src, BODY_ZONE_PRECISE_GROIN)
 		var/do_we_know_chat = (user == src)
-		if(cage_exposed)
+		if(sexcon?.has_caged_massive_pintle())
+			if(cage_exposed)
+				. += "[m1] crammed, barely, into [chastity_name], flesh bulging between the bars. "
+			else if(do_we_know_chat)
+				. += span_italics("[m1] covertly crammed into [chastity_name], and [m2] clothes are hiding far less of it than I'd like. ")
+			else
+				. += "Something large and rigid strains against the front of [m2] clothes. "
+		else if(cage_exposed)
 			. += "[m1] secured in [chastity_name]. "
 		else if(do_we_know_chat)
 			. += span_italics("[m1] covertly secured in [chastity_name]. ")

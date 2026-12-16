@@ -77,6 +77,13 @@
 		return ..()
 	return TRUE
 
+/// TRUE if a chastity cage is closed over the user's massive pintle.
+/datum/sex_controller/proc/has_caged_massive_pintle()
+	if(!has_chastity_penis())
+		return FALSE
+	var/obj/item/organ/penis/pintle = user.getorganslot(ORGAN_SLOT_PENIS)
+	return pintle?.massive
+
 /// Cursed device override for has_chastity_anal().
 /// If the user's device is in cursed mode, evaluates cursed_anal_open directly.
 /// Falls through to ..() (trait check) for standard devices.

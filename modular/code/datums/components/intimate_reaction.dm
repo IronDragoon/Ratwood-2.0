@@ -239,6 +239,8 @@
 	var/has_penis_chastity = wearer_sexcon.has_chastity_penis()
 	var/has_vagina_chastity = wearer_sexcon.has_chastity_vagina()
 	var/devout = is_devout_chastity_wearer(source)
+	// Only reached on the cage-only branches below: devout and intersex wearers keep their own banks.
+	var/massive = wearer_sexcon.has_caged_massive_pintle()
 
 	// Anal penetration — anatomy-specific banks unchanged; devout still get the unified receive bank.
 	if(receiver_part & SEX_PART_ANUS)
@@ -247,7 +249,7 @@
 		if(has_penis_chastity && has_vagina_chastity)
 			return "chastity_intersex_anal_recieve"
 		if(has_penis_chastity)
-			return "chastity_cock_anal_recieve"
+			return massive ? "chastity_cock_massive_anal_receive" : "chastity_cock_anal_recieve"
 		if(has_vagina_chastity)
 			return "chastity_vagina_anal_recieve"
 
@@ -260,7 +262,7 @@
 		if(has_penis_chastity && has_vagina_chastity)
 			return "chastity_intersex_masturbation"
 		if(has_penis_chastity)
-			return "chastity_cock_masturbation"
+			return massive ? "chastity_cock_massive_masturbation" : "chastity_cock_masturbation"
 		if(has_vagina_chastity)
 			return "chastity_vagina_masturbation"
 
@@ -273,7 +275,7 @@
 		if(has_penis_chastity && has_vagina_chastity)
 			return "chastity_intersex_outercourse"
 		if(has_penis_chastity)
-			return "chastity_cock_outercourse"
+			return massive ? "chastity_cock_massive_outercourse" : "chastity_cock_outercourse"
 		if(has_vagina_chastity)
 			return "chastity_vagina_outercourse"
 
@@ -283,7 +285,7 @@
 	if(has_penis_chastity && has_vagina_chastity)
 		return "chastity_intersex_general_receive"
 	if(has_penis_chastity)
-		return "chastity_cock_general_receive"
+		return massive ? "chastity_cock_massive_general_receive" : "chastity_cock_general_receive"
 	if(has_vagina_chastity)
 		return "chastity_vagina_general_receive"
 
@@ -314,12 +316,17 @@
 	if(!wearer_sexcon.has_chastity_cage())
 		return null
 
+	var/frustration_threshold = (AROUSAL_HARD_ON_THRESHOLD * 2)
+
+	// Massive pintles get their own banks, split where the generic banks move from denial to frustration.
+	if(wearer_sexcon.has_caged_massive_pintle())
+		return wearer_sexcon.arousal >= frustration_threshold ? "chastity_arousal_massive_hard" : "chastity_arousal_massive_soft"
+
 	// Large-cock wearers get a dedicated bank describing the physical discomfort of the undersized cage.
 	var/obj/item/organ/penis/wearer_penis = source.getorganslot(ORGAN_SLOT_PENIS)
 	if(wearer_penis && wearer_penis.penis_size >= MAX_PENIS_SIZE)
 		return "chastity_arousal_large_cock"
 
-	var/frustration_threshold = (AROUSAL_HARD_ON_THRESHOLD * 2)
 	var/teasing_threshold = (ACTIVE_EJAC_THRESHOLD - 30)
 	if(wearer_sexcon.arousal >= ACTIVE_EJAC_THRESHOLD)
 		return "chastity_arousal_edge"
@@ -372,6 +379,8 @@
 		if(wearer_sexcon.is_masochist_in_spiked_chastity())
 			return "chastity_pain_spikes_vagina_masochist"
 		return "chastity_pain_spikes_vagina"
+	if(wearer_sexcon.has_caged_massive_pintle())
+		return get_massive_pain_key(source, pain_amt)
 	if(pain_amt >= PAIN_HIGH_EFFECT)
 		if(wearer_sexcon.is_masochist_in_spiked_chastity())
 			return "chastity_pain_high_masochist"
@@ -386,6 +395,17 @@
 		return "chastity_pain_low"
 	return null
 
+/// get_pain_key()'s cage banks for a massive pintle.
+/datum/component/intimate_reaction/chastity_receive_flavor/proc/get_massive_pain_key(mob/living/carbon/human/source, pain_amt)
+	var/masochist = source.sexcon.is_masochist_in_spiked_chastity()
+	if(pain_amt >= PAIN_HIGH_EFFECT)
+		return masochist ? "chastity_pain_massive_high_masochist" : "chastity_pain_massive_high"
+	if(pain_amt >= PAIN_MED_EFFECT)
+		return masochist ? "chastity_pain_massive_medium_masochist" : "chastity_pain_massive_medium"
+	if(pain_amt >= PAIN_MILD_EFFECT)
+		return masochist ? "chastity_pain_massive_low_masochist" : "chastity_pain_massive_low"
+	return null
+
 /// Gets the string key for the movement message.
 /// When the base key would be chastity_jingle_emotes (visible device), checks groin coverage tier via
 /// get_cover_tier_for_zone() (defined on the base class) and redirects to the appropriate muffled bank.
@@ -396,14 +416,19 @@
 		return null
 
 	var/has_restrictive_chastity = (wearer_sexcon.has_chastity_cage() || wearer_sexcon.has_chastity_anal())
+	// What others see, so it applies whatever the wearer's voice (devout, intersex or plain).
+	var/massive = wearer_sexcon.has_caged_massive_pintle()
 	var/weighted_roll = rand(1, 100)
 	if(HAS_TRAIT(source, TRAIT_CHASTITY_SPIKED) && weighted_roll <= 15)
-		return "chastity_movement_pain"
+		return massive ? "chastity_movement_pain_massive" : "chastity_movement_pain"
 	if(has_restrictive_chastity && weighted_roll <= 45)
-		return "chastity_movement_struggle"
+		return massive ? "chastity_movement_struggle_massive" : "chastity_movement_struggle"
 
 	// Device is visible by default. Check if clothing or armor is muffling it.
 	var/cover_tier = get_cover_tier_for_zone(source, BODY_ZONE_PRECISE_GROIN)
+	if(massive)
+		// A massive cage can't be hidden under anything, so every covering shares one bulge bank.
+		return isnull(cover_tier) ? "chastity_jingle_massive" : "chastity_jingle_massive_covered"
 	if(isnull(cover_tier))
 		return "chastity_jingle_emotes" // Device is visible — use the explicit bank
 	switch(cover_tier)
@@ -569,7 +594,7 @@
 	// All jingle banks (visible and all covered variants) produce messages beginning with "'s",
 	// so they are concatenated directly onto the name without a separating space.
 	// Pain and struggle messages begin with a verb and need the leading space.
-	if(string_key == "chastity_movement_pain")
+	if(string_key == "chastity_movement_pain" || string_key == "chastity_movement_pain_massive")
 		source.visible_message(span_warning("[source] [message]"), vision_distance = 2)
 	else if(copytext(string_key, 1, 17) == "chastity_jingle_")
 		source.visible_message(span_smallnotice("[source][message]"), vision_distance = 2)
