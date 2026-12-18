@@ -23,8 +23,14 @@
 	var/restore_type
 	var/restore_icon_state
 	var/restore_dir
-	/// The Spore Field turfs this Mat adds to, kept so they can be taken away exactly.
-	var/list/turf/field_turfs
+
+/// Whatever replaces this turf, its Overgrowth stops counting it as Mat.
+/turf/open/floor/rogue/overgrowth_mat/Destroy(force)
+	// A turf is only really destroyed when something replaces it.
+	if(changing_turf)
+		overgrowth?.forget_mat(src)
+		overgrowth = null
+	return ..()
 
 /// Puts back the floor this Mat replaced. The owning Overgrowth's bookkeeping is done in remove_mat().
 /turf/open/floor/rogue/overgrowth_mat/proc/restore_floor()

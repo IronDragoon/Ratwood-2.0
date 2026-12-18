@@ -89,6 +89,7 @@
 	// PLACEHOLDER: wording.
 	if(tgui_alert(src, "Leave the Overgrowth for good? Ghosts will be asked to take it over, and you won't be credited with it.", "Abandon Overgrowth", list("Abandon", "Stay")) != "Abandon")
 		return
+	mind?.remove_antag_datum(/datum/antagonist/overgrowth)
 	ghostize(FALSE)
 
 /mob/camera/overmind/Move(NewLoc, direct)

@@ -26,11 +26,12 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	var/bloom = 1
 	var/obj/structure/overgrowth/heart/heart
 	var/mob/camera/overmind/overmind
-	/// Every Mat turf this Overgrowth owns, each mapped to TRUE.
+	/// Every Mat turf this Overgrowth owns, each mapped to the Spore Field turfs it covers. Kept here,
+	/// not on the turf, so the cover can still be taken away if something else replaces the turf.
 	var/list/turf/mat_tiles = list()
 	/// Every structure this Overgrowth owns, the Heart included.
 	var/list/obj/structure/overgrowth/structures = list()
-	/// The Spore Field: each turf in it, mapped to how many Mat tiles reach it.
+	/// The Spore Field: each turf in it, mapped to how many Mat tiles (and the Heart) reach it.
 	var/list/turf/field_cover = list()
 	/// Living Fruiting Bodies. They are also in structures.
 	var/list/obj/structure/overgrowth/fruiting_body/fruiting_bodies = list()
@@ -65,6 +66,10 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	last_income_time = world.time
 	next_sprout_time = world.time + OVERGROWTH_SPROUT_INTERVAL
 	heart = new(heart_turf, src)
+	// The ground around the Heart is always in the Spore Field, even with every Mat tile burnt away,
+	// so the Overmind is never left stranded. The Heart doesn't move, so this is never taken back.
+	for(var/turf/T as anything in field_turfs_around(heart_turf))
+		field_cover[T] += 1
 	for(var/turf/T as anything in RANGE_TURFS(OVERGROWTH_STARTING_MAT_RADIUS, heart_turf))
 		if(overgrowth_can_hold_mat(T))
 			grow_mat(T)
@@ -119,8 +124,12 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	creeper.visible_message(span_warning("Pale fungus creeps over [first], working into every seam."))
 	return TRUE
 
-/// Whether any of this Overgrowth's Mat can spread onto the turf directly.
+/// Whether any of this Overgrowth's Mat, or its Heart, can spread onto the turf directly.
 /datum/overgrowth/proc/mat_links_to(turf/T)
+	// The Heart always spreads, so an Overgrowth whose Mat has all been burnt away can start again.
+	var/turf/heart_turf = get_turf(heart)
+	if(heart_turf && (T == heart_turf || (T in overgrowth_mat_links(heart_turf))))
+		return TRUE
 	for(var/turf/open/floor/rogue/overgrowth_mat/source in overgrowth_mat_link_sources(T))
 		if(source.overgrowth == src && (T in overgrowth_mat_links(source)))
 			return TRUE
@@ -137,8 +146,15 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 /datum/overgrowth/proc/mat_reach()
 	return GLOB.overgrowth_mat_reach[clamp(bloom, 1, length(GLOB.overgrowth_mat_reach))]
 
+/// The furthest Mat has ever been able to grow, so the furthest anything the Overgrowth built can stand.
+/datum/overgrowth/proc/furthest_reach_ever()
+	return GLOB.overgrowth_mat_reach[clamp(highest_bloom, 1, length(GLOB.overgrowth_mat_reach))]
+
 /// Turns a turf into this Overgrowth's Mat, remembering what was there.
 /datum/overgrowth/proc/grow_mat(turf/T)
+	// A stale record from Mat that something else replaced without telling us.
+	if(mat_tiles[T])
+		forget_mat(T)
 	var/old_type = T.type
 	var/old_icon_state = T.icon_state
 	var/old_dir = T.dir
@@ -148,7 +164,6 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	mat.restore_type = old_type
 	mat.restore_icon_state = old_icon_state
 	mat.restore_dir = old_dir
-	mat_tiles[mat] = TRUE
 	add_field_cover(mat)
 	return mat
 
@@ -156,14 +171,29 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 /datum/overgrowth/proc/remove_mat(turf/open/floor/rogue/overgrowth_mat/mat)
 	if(!mat_tiles[mat])
 		return
-	mat_tiles -= mat
+	forget_mat(mat)
 	// Something else may have replaced the turf already, such as an admin or a test cleaning up.
-	if(!owns_mat(mat))
+	if(owns_mat(mat))
+		mat.restore_floor()
+
+/**
+ * Stops counting a turf as this Overgrowth's Mat: its share of the Spore Field goes, and anything
+ * growing on it starts to die. It doesn't touch the turf itself.
+ */
+/datum/overgrowth/proc/forget_mat(turf/mat)
+	var/list/covered = mat_tiles[mat]
+	if(!covered)
 		return
-	remove_field_cover(mat)
-	mat.restore_floor()
+	mat_tiles -= mat
+	for(var/turf/T as anything in covered)
+		var/cover = field_cover[T] - 1
+		if(cover > 0)
+			field_cover[T] = cover
+		else
+			field_cover -= T
 	for(var/obj/structure/overgrowth/growth in mat)
 		growth.lose_roots()
+	overmind?.update_fog()
 	if(overmind && !in_field(get_turf(overmind)))
 		overmind.return_to_heart()
 
@@ -175,27 +205,21 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
  * stays right even if the open space above has since been built over.
  */
 /datum/overgrowth/proc/add_field_cover(turf/open/floor/rogue/overgrowth_mat/mat)
-	var/list/covered = list()
-	for(var/turf/T as anything in RANGE_TURFS(OVERGROWTH_FIELD_FRINGE, mat))
-		covered += T
-		var/turf/above = GET_TURF_ABOVE(T)
-		while(istype(above, /turf/open/transparent/openspace))
-			covered += above
-			above = GET_TURF_ABOVE(above)
+	var/list/covered = field_turfs_around(mat)
 	for(var/turf/T as anything in covered)
 		field_cover[T] += 1
-	mat.field_turfs = covered
+	mat_tiles[mat] = covered
 	overmind?.update_fog()
 
-/datum/overgrowth/proc/remove_field_cover(turf/open/floor/rogue/overgrowth_mat/mat)
-	for(var/turf/T as anything in mat.field_turfs)
-		var/cover = field_cover[T] - 1
-		if(cover > 0)
-			field_cover[T] = cover
-		else
-			field_cover -= T
-	mat.field_turfs = null
-	overmind?.update_fog()
+/// The Spore Field turfs one tile reaches: those within the fringe, and the open air rising above them.
+/datum/overgrowth/proc/field_turfs_around(turf/center)
+	. = list()
+	for(var/turf/T as anything in RANGE_TURFS(OVERGROWTH_FIELD_FRINGE, center))
+		. += T
+		var/turf/above = GET_TURF_ABOVE(T)
+		while(istype(above, /turf/open/transparent/openspace))
+			. += above
+			above = GET_TURF_ABOVE(above)
 
 /datum/overgrowth/proc/in_field(turf/T)
 	return T && field_cover[T] > 0
@@ -588,7 +612,8 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 
 /// The Heart has died: every living person inside the Spore Field earns a triumph.
 /datum/overgrowth/proc/reward_heart_killers()
-	for(var/mob/living/L as anything in GLOB.alive_mob_list)
+	// Typed, not "as anything": the list holds the Overmind too, which isn't living and gets nothing.
+	for(var/mob/living/L in GLOB.alive_mob_list)
 		if(!L.mind || L.stat == DEAD || (FACTION_OVERGROWTH in L.faction))
 			continue
 		if(in_field(get_turf(L)))

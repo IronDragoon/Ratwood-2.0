@@ -86,11 +86,16 @@
 				. += far_end
 
 /**
- * The path rule: whether someone could still walk from outside the Mat to the Heart.
+ * The path rule: whether someone could still walk to the Heart from beyond the Overgrowth's reach.
  *
  * The route is a chain of the same links Mat spreads by: cardinal steps, climbs, drops and stairs.
- * Walls, Lashers and anything else that blocks_path stop it, as do closed turfs. Leaving the Mat onto
- * any walkable ground counts as outside; doors, town-built things and deep water off the Mat don't block.
+ * It's searched backwards from the Heart, following each link the way an attacker would travel it,
+ * so a one-way drop away from the Heart never counts as a way in.
+ *
+ * It must reach ground further from the Heart than Mat has ever been able to grow. Nothing the Overgrowth
+ * builds can stand out there, so a pocket of bare ground fenced in by Walls doesn't count as outside,
+ * and spreading Mat never changes the answer. Walls, Lashers and anything else that blocks_path stop it,
+ * as do closed turfs and open space. Doors, town-built things and deep water don't.
  *
  * * blocked - a turf to treat as filled, for testing a structure before it's placed.
  */
@@ -98,19 +103,23 @@
 	var/turf/start = get_turf(overgrowth.heart)
 	if(!start)
 		return FALSE
+	var/outside = overgrowth.furthest_reach_ever()
 	var/list/seen = list()
 	seen[start] = TRUE
 	var/list/queue = list(start)
 	var/index = 1
 	while(index <= length(queue))
 		var/turf/here = queue[index++]
-		for(var/turf/next as anything in overgrowth_mat_links(here))
+		for(var/turf/next as anything in overgrowth_mat_link_sources(here))
 			if(seen[next])
+				continue
+			// Only turfs someone could step from onto here.
+			if(!(here in overgrowth_mat_links(next)))
 				continue
 			seen[next] = TRUE
 			if(next == blocked || isclosedturf(next) || istransparentturf(next))
 				continue
-			if(!overgrowth.owns_mat(next))
+			if(overgrowth.distance_from_heart(next) > outside)
 				return TRUE
 			var/obstructed = FALSE
 			for(var/obj/structure/overgrowth/growth in next)
