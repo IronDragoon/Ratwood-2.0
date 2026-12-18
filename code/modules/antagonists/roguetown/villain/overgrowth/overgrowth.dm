@@ -114,7 +114,7 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 		to_chat(user, span_warning("My fungus is already working its way in there."))
 		return FALSE
 	for(var/obj/obstacle as anything in obstacles)
-		if(!obstacle.max_integrity || (obstacle.resistance_flags & INDESTRUCTIBLE))
+		if(overgrowth_unbreakable(obstacle))
 			to_chat(user, span_warning("Nothing my fungus can do will break [obstacle]."))
 			return FALSE
 	if(biomass < OVERGROWTH_MAT_COST)

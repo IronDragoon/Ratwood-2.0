@@ -18,6 +18,26 @@
 			return FALSE
 	return TRUE
 
+/// Whether nothing, fungus or townsfolk, can ever break this object.
+/proc/overgrowth_unbreakable(obj/O)
+	return !O.max_integrity || (O.resistance_flags & INDESTRUCTIBLE)
+
+/**
+ * Whether a turf holds something dense that nobody can ever get past, such as an indestructible street lamp.
+ *
+ * Things that open, such as doors, gates and barred passages, never count, however sturdy: someone can always
+ * open them. Anything else that can be broken doesn't count either, since the town can smash through it.
+ */
+/proc/overgrowth_impassable(turf/T)
+	for(var/obj/O in T)
+		if(!O.density || istype(O, /obj/structure/overgrowth))
+			continue
+		if(istype(O, /obj/structure/mineral_door) || istype(O, /obj/structure/gate) || istype(O, /obj/structure/bars/passage))
+			continue
+		if(overgrowth_unbreakable(O))
+			return TRUE
+	return FALSE
+
 /// The dense objects on a turf that Mat has to break before it can grow there, such as closed doors and windows.
 /proc/overgrowth_mat_obstacles(turf/T)
 	. = list()
@@ -95,7 +115,8 @@
  * It must reach ground further from the Heart than Mat has ever been able to grow. Nothing the Overgrowth
  * builds can stand out there, so a pocket of bare ground fenced in by Walls doesn't count as outside,
  * and spreading Mat never changes the answer. Walls, Lashers and anything else that blocks_path stop it,
- * as do closed turfs and open space. Doors, town-built things and deep water don't.
+ * as do closed turfs, open space and anything dense nobody can break (overgrowth_impassable()). Doors,
+ * breakable town-built things and deep water don't.
  *
  * * blocked - a turf to treat as filled, for testing a structure before it's placed.
  */
@@ -123,7 +144,7 @@
 			if(!(here in next_links))
 				continue
 			seen[next] = TRUE
-			if(next == blocked || isclosedturf(next) || istransparentturf(next))
+			if(next == blocked || isclosedturf(next) || istransparentturf(next) || overgrowth_impassable(next))
 				continue
 			if(overgrowth.distance_from_heart(next) > outside)
 				return TRUE
