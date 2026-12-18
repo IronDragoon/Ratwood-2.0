@@ -147,7 +147,7 @@ GLOBAL_LIST_INIT(our_forest_sex, typecacheof(list(
 
 #define isnewplayer(A) (istype(A, /mob/dead/new_player))
 
-#define isovermind(A) (istype(A, /mob/camera/blob))
+#define isovermind(A) (istype(A, /mob/camera/overmind))
 
 #define iscameramob(A) (istype(A, /mob/camera))
 
