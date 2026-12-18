@@ -65,6 +65,8 @@
 		return
 
 	location.active_hotspot = src
+	// The ground itself burns too; most turfs ignore this, but fungal Mat is eaten away.
+	location.fire_act(1, 20)
 
 	for(var/A in location)
 		var/atom/AT = A

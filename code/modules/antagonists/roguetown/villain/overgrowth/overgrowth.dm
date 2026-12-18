@@ -2,6 +2,8 @@
 GLOBAL_LIST_EMPTY(overgrowths)
 /// Heart Biomass income per minute, indexed by Bloom.
 GLOBAL_LIST_INIT(overgrowth_heart_income, list(60, 90, 120, 150))
+/// The furthest Mat can grow from the Heart, in tiles, indexed by Bloom.
+GLOBAL_LIST_INIT(overgrowth_mat_reach, list(7, 12, 18, 25))
 
 /**
  * One Overgrowth: its Heart, Mat, Spore Field and Biomass.
@@ -16,7 +18,7 @@ GLOBAL_LIST_INIT(overgrowth_heart_income, list(60, 90, 120, 150))
 	var/bloom = 1
 	var/obj/structure/overgrowth/heart/heart
 	var/mob/camera/overmind/overmind
-	/// Every Mat turf this Overgrowth owns.
+	/// Every Mat turf this Overgrowth owns, each mapped to TRUE.
 	var/list/turf/mat_tiles = list()
 	/// Every structure this Overgrowth owns, the Heart included.
 	var/list/obj/structure/overgrowth/structures = list()
@@ -33,19 +35,54 @@ GLOBAL_LIST_INIT(overgrowth_heart_income, list(60, 90, 120, 150))
 	last_income_time = world.time
 	heart = new(heart_turf, src)
 	for(var/turf/T as anything in RANGE_TURFS(OVERGROWTH_STARTING_MAT_RADIUS, heart_turf))
-		if(can_grow_mat(T))
+		if(overgrowth_can_hold_mat(T))
 			grow_mat(T)
 
-/// Whether Mat can grow on a turf. Spreading and its full tile rules are added in ticket 02.
-/datum/overgrowth/proc/can_grow_mat(turf/T)
-	if(!isopenturf(T) || istype(T, /turf/open/floor/rogue/overgrowth_mat))
+/**
+ * The Overmind asks to spread Mat onto a turf.
+ *
+ * It needs Mat already linked to that turf, the turf within this Bloom's reach of the Heart, and enough Biomass.
+ * Returns TRUE if the Mat grew.
+ */
+/datum/overgrowth/proc/try_spread(turf/T, mob/user)
+	if(defeated || !T)
 		return FALSE
-	if(istransparentturf(T) || istype(T, /turf/open/water) || istype(T, /turf/open/lava))
+	if(istype(T, /turf/open/floor/rogue/overgrowth_mat))
 		return FALSE
-	for(var/obj/O in T)
-		if(O.density && !istype(O, /obj/structure/overgrowth))
-			return FALSE
+	// PLACEHOLDER: all of these refusal messages.
+	if(!overgrowth_can_hold_mat(T))
+		to_chat(user, span_warning("My Mat can't take root there."))
+		return FALSE
+	if(distance_from_heart(T) > mat_reach())
+		to_chat(user, span_warning("That is too far from my Heart. I must Bloom to reach further."))
+		return FALSE
+	if(!mat_links_to(T))
+		to_chat(user, span_warning("My Mat can only spread from Mat beside it."))
+		return FALSE
+	if(biomass < OVERGROWTH_MAT_COST)
+		to_chat(user, span_warning("I need [OVERGROWTH_MAT_COST] Biomass to spread."))
+		return FALSE
+	adjust_biomass(-OVERGROWTH_MAT_COST)
+	grow_mat(T)
 	return TRUE
+
+/// Whether any of this Overgrowth's Mat can spread onto the turf directly.
+/datum/overgrowth/proc/mat_links_to(turf/T)
+	for(var/turf/open/floor/rogue/overgrowth_mat/source in overgrowth_mat_link_sources(T))
+		if(source.overgrowth == src && (T in overgrowth_mat_links(source)))
+			return TRUE
+	return FALSE
+
+/// How far from the Heart a turf is, across the ground; z-levels don't count.
+/datum/overgrowth/proc/distance_from_heart(turf/T)
+	var/turf/heart_turf = get_turf(heart)
+	if(!heart_turf || !T)
+		return INFINITY
+	return max(abs(T.x - heart_turf.x), abs(T.y - heart_turf.y))
+
+/// The furthest Mat can grow from the Heart at the current Bloom.
+/datum/overgrowth/proc/mat_reach()
+	return GLOB.overgrowth_mat_reach[clamp(bloom, 1, length(GLOB.overgrowth_mat_reach))]
 
 /// Turns a turf into this Overgrowth's Mat, remembering what was there.
 /datum/overgrowth/proc/grow_mat(turf/T)
@@ -58,28 +95,48 @@ GLOBAL_LIST_INIT(overgrowth_heart_income, list(60, 90, 120, 150))
 	mat.restore_type = old_type
 	mat.restore_icon_state = old_icon_state
 	mat.restore_dir = old_dir
-	mat_tiles += mat
-	cover_field(mat, 1)
+	mat_tiles[mat] = TRUE
+	add_field_cover(mat)
 	return mat
 
 /// Removes one Mat tile, putting back the floor that was there before.
 /datum/overgrowth/proc/remove_mat(turf/open/floor/rogue/overgrowth_mat/mat)
-	if(!(mat in mat_tiles))
+	if(!mat_tiles[mat])
 		return
 	mat_tiles -= mat
-	cover_field(mat, -1)
+	remove_field_cover(mat)
 	mat.restore_floor()
 	if(overmind && !in_field(get_turf(overmind)))
 		overmind.return_to_heart()
 
-/// Adds (1) or removes (-1) one Mat tile's reach from the Spore Field.
-/datum/overgrowth/proc/cover_field(turf/center, change)
-	for(var/turf/T as anything in RANGE_TURFS(OVERGROWTH_FIELD_FRINGE, center))
-		var/cover = field_cover[T] + change
+/**
+ * Adds one Mat tile's share of the Spore Field.
+ *
+ * That's every turf within the fringe on its z-level, and from each of those, the open air rising above
+ * until something solid stops it. The exact turfs are kept on the Mat, so taking them away later
+ * stays right even if the open space above has since been built over.
+ */
+/datum/overgrowth/proc/add_field_cover(turf/open/floor/rogue/overgrowth_mat/mat)
+	var/list/covered = list()
+	for(var/turf/T as anything in RANGE_TURFS(OVERGROWTH_FIELD_FRINGE, mat))
+		covered += T
+		var/turf/above = GET_TURF_ABOVE(T)
+		while(istype(above, /turf/open/transparent/openspace))
+			covered += above
+			above = GET_TURF_ABOVE(above)
+	for(var/turf/T as anything in covered)
+		field_cover[T] += 1
+	mat.field_turfs = covered
+	overmind?.update_fog()
+
+/datum/overgrowth/proc/remove_field_cover(turf/open/floor/rogue/overgrowth_mat/mat)
+	for(var/turf/T as anything in mat.field_turfs)
+		var/cover = field_cover[T] - 1
 		if(cover > 0)
 			field_cover[T] = cover
 		else
 			field_cover -= T
+	mat.field_turfs = null
 	overmind?.update_fog()
 
 /datum/overgrowth/proc/in_field(turf/T)

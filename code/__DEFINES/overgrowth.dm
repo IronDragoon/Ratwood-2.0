@@ -9,6 +9,13 @@
 /// The highest Bloom; reaching it unlocks the Wonder.
 #define OVERGROWTH_MAX_BLOOM 4
 
+/// Biomass it costs to spread Mat onto one tile.
+#define OVERGROWTH_MAT_COST 5
+/// Integrity of one Mat tile.
+#define OVERGROWTH_MAT_INTEGRITY 50
+/// Fire damage a Mat tile takes each time a fire on it burns (before the fire weakness multiplier).
+#define OVERGROWTH_MAT_FIRE_DAMAGE 15
+
 /// Heart integrity at Bloom 1.
 #define OVERGROWTH_HEART_BASE_INTEGRITY 2000
 /// Heart integrity added by each Bloom past the first.

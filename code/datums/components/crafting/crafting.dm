@@ -314,6 +314,10 @@
 	if(!R.TurfCheck(user, T))
 		to_chat(user, span_warning("I can't craft here."))
 		return
+	// Nothing can be built on an Overgrowth's Mat: no structures, machines or turfs.
+	if(istype(T, /turf/open/floor/rogue/overgrowth_mat) && (ispath(N, /obj/structure) || ispath(N, /obj/machinery) || ispath(N, /turf)))
+		to_chat(user, span_warning("The fungus here won't let anything take root.")) // PLACEHOLDER
+		return
 	if(isturf(R.result))
 		for(var/obj/structure/fluff/traveltile/TT in range(7, user))
 			if(TT.craftblock)

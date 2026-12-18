@@ -52,6 +52,34 @@
 	. = ..()
 	update_fog()
 
+/// It can rise into the open air above its Spore Field, and sink back, but never leave it.
+/mob/camera/overmind/canZMove(direction, turf/target)
+	return overgrowth?.in_field(target)
+
+/mob/camera/overmind/verb/overmind_rise()
+	set name = "Rise"
+	set category = "Overgrowth"
+	zMove(UP, TRUE)
+
+/mob/camera/overmind/verb/overmind_sink()
+	set name = "Sink"
+	set category = "Overgrowth"
+	zMove(DOWN, TRUE)
+
+/// Shift-click examines; any other click spreads Mat onto the tile clicked. Build modes come in ticket 03.
+/mob/camera/overmind/ClickOn(atom/A, params)
+	if(check_click_intercept(params, A))
+		return
+	var/list/modifiers = params2list(params)
+	if(modifiers["shift"])
+		ShiftClickOn(A)
+		return
+	if(world.time <= next_move)
+		return
+	var/turf/T = get_turf(A)
+	if(T)
+		overgrowth?.try_spread(T, src)
+
 /// Puts the Overmind back on its Heart, after the Spore Field shrinks out from under it.
 /mob/camera/overmind/proc/return_to_heart()
 	if(overgrowth?.heart)

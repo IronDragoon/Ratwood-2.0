@@ -1650,6 +1650,7 @@
 #include "code\modules\antagonists\roguetown\villain\maniac\maniac_wonders.dm"
 #include "code\modules\antagonists\roguetown\villain\minor_antags\assassin.dm"
 #include "code\modules\antagonists\roguetown\villain\overgrowth\mat.dm"
+#include "code\modules\antagonists\roguetown\villain\overgrowth\mat_rules.dm"
 #include "code\modules\antagonists\roguetown\villain\overgrowth\overgrowth.dm"
 #include "code\modules\antagonists\roguetown\villain\overgrowth\overgrowth_admin.dm"
 #include "code\modules\antagonists\roguetown\villain\overgrowth\overgrowth_antag.dm"
