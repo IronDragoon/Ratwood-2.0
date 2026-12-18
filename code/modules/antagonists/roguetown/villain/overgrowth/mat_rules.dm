@@ -104,6 +104,8 @@
 	if(!start)
 		return FALSE
 	var/outside = overgrowth.furthest_reach_ever()
+	// Each turf's links, worked out once per search: the same turf is asked about from several neighbours.
+	var/list/links_of = list()
 	var/list/seen = list()
 	seen[start] = TRUE
 	var/list/queue = list(start)
@@ -114,7 +116,11 @@
 			if(seen[next])
 				continue
 			// Only turfs someone could step from onto here.
-			if(!(here in overgrowth_mat_links(next)))
+			var/list/next_links = links_of[next]
+			if(!next_links)
+				next_links = overgrowth_mat_links(next)
+				links_of[next] = next_links
+			if(!(here in next_links))
 				continue
 			seen[next] = TRUE
 			if(next == blocked || isclosedturf(next) || istransparentturf(next))

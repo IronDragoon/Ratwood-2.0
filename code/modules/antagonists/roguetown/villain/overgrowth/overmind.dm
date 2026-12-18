@@ -43,11 +43,18 @@
 	clear_fog()
 	QDEL_LIST(mode_actions)
 	QDEL_NULL(bloom_action)
-	if(overgrowth?.overmind == src)
-		overgrowth.overmind = null
+	if(absence_timer)
+		deltimer(absence_timer)
+		absence_timer = null
+	var/datum/overgrowth/owner = overgrowth
 	overgrowth = null
 	fog_cache = null
-	return ..()
+	. = ..()
+	// Deleted some other way than by handover or defeat, such as by an admin: the role goes to ghosts.
+	if(owner?.overmind == src)
+		owner.overmind = null
+		if(!owner.defeated)
+			owner.offer_handover()
 
 /mob/camera/overmind/Login()
 	. = ..()
@@ -129,6 +136,8 @@
 	var/turf/T = get_turf(A)
 	if(!T || !overgrowth)
 		return
+	// Structures check the path rule, which searches the whole nest, so they can't be placed as fast as Mat.
+	changeNext_move(build_mode == OVERGROWTH_MODE_MAT ? CLICK_CD_RAPID : CLICK_CD_MELEE)
 	switch(build_mode)
 		if(OVERGROWTH_MODE_MAT)
 			overgrowth.try_spread(T, src)
@@ -216,7 +225,8 @@
 	log_talk(message, LOG_SAY, tag = "overmind")
 	var/rendered = span_purple("<i>A voice in the spores whispers, \"[message]\"</i>") // PLACEHOLDER
 	to_chat(src, rendered)
-	for(var/mob/living/listener as anything in GLOB.alive_mob_list)
+	// Typed, not "as anything": the list holds the Overmind too, which has already been shown the line.
+	for(var/mob/living/listener in GLOB.alive_mob_list)
 		if(listener.client && overgrowth.in_field(get_turf(listener)))
 			to_chat(listener, rendered)
 	for(var/mob/dead/observer/ghost as anything in GLOB.dead_mob_list)

@@ -59,6 +59,8 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	var/dormant = FALSE
 	/// Whether ghosts are being asked to take over right now.
 	var/handover_polling = FALSE
+	/// The timer for asking ghosts again, while the Heart is dormant.
+	var/repoll_timer
 
 /datum/overgrowth/New(turf/heart_turf)
 	. = ..()
@@ -490,6 +492,9 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	if(dormant == new_dormant)
 		return
 	dormant = new_dormant
+	if(!dormant && repoll_timer)
+		deltimer(repoll_timer)
+		repoll_timer = null
 	heart?.update_dormant()
 	message_admins("The Overgrowth \"[name]\" is [dormant ? "now dormant, with no player" : "awake again"].")
 	log_game("The Overgrowth \"[name]\" is [dormant ? "now dormant, with no player" : "awake again"].")
@@ -500,10 +505,14 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
  * Until someone does, the Heart is dormant. If nobody accepts, ghosts are asked again every few minutes.
  */
 /datum/overgrowth/proc/offer_handover()
+	repoll_timer = null
 	if(defeated || handover_polling)
 		return
 	if(overmind?.client)
 		set_dormant(FALSE)
+		return
+	// A disconnected player still within their grace period keeps the role.
+	if(overmind?.absence_timer)
 		return
 	set_dormant(TRUE)
 	handover_polling = TRUE
@@ -522,7 +531,7 @@ GLOBAL_LIST_INIT(overgrowth_bloom_price, list(300, 600, 1000))
 	for(var/mob/candidate as anything in shuffle(candidates))
 		if(candidate.client && take_over(candidate))
 			return
-	addtimer(CALLBACK(src, PROC_REF(offer_handover)), OVERGROWTH_REPOLL_INTERVAL)
+	repoll_timer = addtimer(CALLBACK(src, PROC_REF(offer_handover)), OVERGROWTH_REPOLL_INTERVAL, TIMER_STOPPABLE)
 
 /// A new player takes the Overgrowth over. The player who left loses the role, and its credits.
 /datum/overgrowth/proc/take_over(mob/player)
