@@ -8873,6 +8873,12 @@
 /mob/living/carbon/human/species/skeleton/npc/bogguard,
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/bograt/sunken)
+"bMK" = (
+/obj/effect/landmark/overgrowth_site{
+	name = "The western edge of the bog"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/bograt/west)
 "bMM" = (
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/carpet/royalblack,
@@ -12151,6 +12157,12 @@
 "cuN" = (
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/under/town/basement/keep)
+"cuS" = (
+/obj/effect/landmark/overgrowth_site{
+	name = "The eastern reaches of the southern woods"
+	},
+/turf/open/floor/rogue/grassyel,
+/area/rogue/outdoors/woodsrat/south)
 "cva" = (
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/twig,
@@ -21469,6 +21481,12 @@
 /obj/item/rogueweapon/hammer/iron,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/oldgoblincamp)
+"ejf" = (
+/obj/effect/landmark/overgrowth_site{
+	name = "The eastern reaches of the northern woods"
+	},
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/woodsrat/north)
 "ejj" = (
 /obj/machinery/light/rogue/torchholder/r,
 /turf/open/floor/rogue/naturalstone,
@@ -88475,6 +88493,12 @@
 /obj/machinery/light/rogue/campfire,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/shelter/bog)
+"rCD" = (
+/obj/effect/landmark/overgrowth_site{
+	name = "Deep in the southern bog"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/bograt/south)
 "rCG" = (
 /obj/structure/table/wood/fancy/red,
 /obj/item/reagent_containers/glass/bowl/silver,
@@ -103438,6 +103462,12 @@
 /obj/structure/flora/roguetree/wise,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
+"uFA" = (
+/obj/effect/landmark/overgrowth_site{
+	name = "The sunken bog"
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/bograt/sunken)
 "uFE" = (
 /obj/structure/fluff/walldeco/chains,
 /obj/structure/rack/rogue,
@@ -237498,7 +237528,7 @@ smf
 smf
 smf
 smf
-ujL
+bMK
 ujL
 qux
 rfA
@@ -265512,7 +265542,7 @@ uWK
 uWK
 uWK
 qrc
-qrc
+rCD
 qrc
 uWK
 qrc
@@ -286321,7 +286351,7 @@ yhW
 hMX
 jsj
 hMX
-hMX
+uFA
 bca
 wwX
 bca
@@ -443424,7 +443454,7 @@ lkU
 cjH
 cjH
 auv
-lkU
+ejf
 ehl
 cjH
 cjH
@@ -445193,7 +445223,7 @@ osh
 osh
 osh
 osh
-osh
+cuS
 qWz
 osh
 vJu

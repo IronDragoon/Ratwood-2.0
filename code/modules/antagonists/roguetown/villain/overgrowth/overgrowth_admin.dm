@@ -41,7 +41,7 @@
 	var/datum/overgrowth/target = choices[tgui_input_list(src, "Which Overgrowth?", "Adjust Overgrowth", choices)]
 	if(!target || target.defeated)
 		return
-	switch(tgui_input_list(src, "Change what?", "Adjust Overgrowth", list("Biomass", "Bloom")))
+	switch(tgui_input_list(src, "Change what?", "Adjust Overgrowth", list("Biomass", "Bloom", "Skip Bloom wait")))
 		if("Biomass")
 			var/amount = tgui_input_number(src, "Set Biomass to:", "Adjust Overgrowth", round(target.biomass), 100000, 0)
 			if(isnull(amount) || target.defeated)
@@ -56,3 +56,10 @@
 			target.set_bloom(new_bloom)
 			log_admin("[key_name(src)] set the Bloom of the Overgrowth \"[target.name]\" to [target.bloom].")
 			message_admins("[key_name_admin(src)] set the Bloom of the Overgrowth \"[target.name]\" to [target.bloom].")
+		if("Skip Bloom wait")
+			if(target.bloom >= OVERGROWTH_MAX_BLOOM)
+				to_chat(src, span_warning("[target.name] is fully bloomed."))
+				return
+			target.time_in_bloom = GLOB.overgrowth_bloom_wait[target.bloom]
+			log_admin("[key_name(src)] skipped the Bloom wait of the Overgrowth \"[target.name]\".")
+			message_admins("[key_name_admin(src)] skipped the Bloom wait of the Overgrowth \"[target.name]\".")
