@@ -1103,7 +1103,7 @@ SUBSYSTEM_DEF(job)
 		if(T.z != 3 || T.y <= 70)
 			return FALSE
 	else if(map_name == "Dun World")
-		if(T.z != 3 || T.y <= 234)
+		if(T.z != 4 || T.y <= 234)
 			return FALSE
 
 	var/open_neighbors = 0

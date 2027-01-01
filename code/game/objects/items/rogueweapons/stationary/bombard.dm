@@ -133,7 +133,7 @@ Also this is later going to the siege mode. But for now, brigands. Woohoo!!!!
 			to_chat(user, "<span class='warning'>You cannot aim at this target, it is outside of your reach.</span>")
 			return
 		var/temp_targ_z = input("Adjust Z-LIP elevation.") as num
-		if(temp_targ_z > 5/*world.maxz*/ || temp_targ_z < 2)//Adjust if we abandon the 5 Z setup.
+		if(temp_targ_z > 6/*world.maxz*/ || temp_targ_z < 2)//Adjust if we abandon the 5 Z setup (z2 to z6, CentCom is z1).
 			to_chat(user, "<span class='warning'>You cannot adjust the bombard's elevation in such a manner.</span>")
 			return
 
